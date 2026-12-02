@@ -1,0 +1,16 @@
+pymupdf
+chromadb
+streamlit
+requests
+pydantic
+python-dotenv
+tqdm
+numpy
+pytest
+typing-extensions
+# Optional (OCR):
+# pytesseract
+# ocrmypdf
+# Pillow
+# Optional for alternative vector store
+# faiss-cpu
