@@ -1,0 +1,40 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python Virtual Environments
+.venv/
+.venv-1/
+venv/
+env/
+
+# Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Local Workspace, Raw Personal Data & Vector Data
+data/raw_pdfs/*
+!data/raw_pdfs/.gitkeep
+data/workspace/
+data/index/
+*.db
+*.sqlite
+*.sqlite3
+
+# Graphify temp sidecars (keep graph.json, GRAPH_REPORT.md, graph.html)
+graphify-out/.graphify_*
+graphify-out/.needs_update
+
+# Frontend (Phase 5)
+frontend/node_modules/
+frontend/dist/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
