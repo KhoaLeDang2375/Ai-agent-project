@@ -1,11 +1,35 @@
+from contextlib import contextmanager
 import io
-from typing import List, Optional, Protocol, runtime_checkable
+from typing import Iterator, List, Optional, Protocol, runtime_checkable
+import warnings
 
 import numpy as np
 from PIL import Image
 
 from backend.core.config import resolve_device
 from backend.core.exceptions import DocumentParsingError
+
+
+@contextmanager
+def _suppress_easyocr_cpu_warnings() -> Iterator[None]:
+    """Silence noisy PyTorch CPU quantization/pin_memory warnings emitted inside EasyOCR."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore",
+            category=DeprecationWarning,
+            module=r"^(easyocr|torch\.ao\.quantization)\b",
+        )
+        warnings.filterwarnings(
+            "ignore",
+            message=r".*quantize_per_tensor.*",
+            category=UserWarning,
+        )
+        warnings.filterwarnings(
+            "ignore",
+            message=r".*pin_memory.*no accelerator is found.*",
+            category=UserWarning,
+        )
+        yield
 
 
 @runtime_checkable
@@ -40,11 +64,12 @@ class EasyOCREngine:
                 import easyocr
 
                 use_gpu = resolve_device(self.device_pref) == "cuda"
-                self._reader = easyocr.Reader(
-                    self.languages,
-                    gpu=use_gpu,
-                    verbose=False,
-                )
+                with _suppress_easyocr_cpu_warnings():
+                    self._reader = easyocr.Reader(
+                        self.languages,
+                        gpu=use_gpu,
+                        verbose=False,
+                    )
             except Exception as exc:
                 raise DocumentParsingError(
                     f"Failed to initialize EasyOCR reader: {exc}"
@@ -60,7 +85,8 @@ class EasyOCREngine:
             with Image.open(io.BytesIO(image_bytes)) as img:
                 rgb_image = img.convert("RGB")
                 image_array = np.asarray(rgb_image)
-            lines = reader.readtext(image_array, detail=0, paragraph=True)
+            with _suppress_easyocr_cpu_warnings():
+                lines = reader.readtext(image_array, detail=0, paragraph=True)
             return "\n".join(str(line).strip() for line in lines if str(line).strip())
         except DocumentParsingError:
             raise
