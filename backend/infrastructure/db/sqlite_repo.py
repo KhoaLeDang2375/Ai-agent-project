@@ -167,6 +167,20 @@ class SQLiteMetadataRepository:
             )
         return session
 
+    def get_session(self, session_id: str) -> Optional[ChatSession]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        return ChatSession(
+            id=row["id"],
+            title=row["title"],
+            created_at=row["created_at"],
+            updated_at=row["updated_at"],
+        )
+
     def list_sessions(self) -> List[ChatSession]:
         with self._connect() as conn:
             rows = conn.execute(

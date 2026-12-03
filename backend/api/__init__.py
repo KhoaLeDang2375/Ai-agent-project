@@ -1,1 +1,5 @@
-"""FastAPI presentation layer (implemented in Phase 4)."""
+"""FastAPI presentation layer."""
+
+from backend.api.dependencies import WorkspaceContainer
+
+__all__ = ["WorkspaceContainer"]

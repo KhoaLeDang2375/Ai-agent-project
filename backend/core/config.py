@@ -35,8 +35,8 @@ class Settings(BaseSettings):
 
     # Groq API & LLM tiers
     GROQ_API_KEY: str = ""
-    LLM_PRIMARY_MODEL: str = "llama-3.3-70b-versatile"
-    LLM_FAST_MODEL: str = "llama-3.1-8b-instant"
+    LLM_PRIMARY_MODEL: str = "openai/gpt-oss-120b"
+    LLM_FAST_MODEL: str = "openai/gpt-oss-20b"
     LLM_TEMPERATURE: float = 0.2
     LLM_MAX_TOKENS: int = 1024
 
@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     TOP_K_PARENTS: int = 4
     DISTANCE_THRESHOLD: float = 0.85
     RERANK_SCORE_THRESHOLD: float = -4.5
+
+    # FastAPI CORS
+    CORS_ORIGINS: List[str] = Field(default_factory=lambda: ["*"])
 
     @property
     def resolved_workspace_dir(self) -> Path:

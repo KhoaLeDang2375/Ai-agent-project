@@ -258,16 +258,16 @@ def test_groq_llm_provider_config_and_smoke() -> None:
     dummy_provider = GroqLLMProvider(api_key="gsk_dummy_key_for_unit_test")
     primary = dummy_provider.get_chat_model("primary")
     fast = dummy_provider.get_chat_model("fast")
-    assert primary.model_name == "llama-3.3-70b-versatile"
-    assert fast.model_name == "llama-3.1-8b-instant"
+    assert primary.model_name == "openai/gpt-oss-120b"
+    assert fast.model_name == "openai/gpt-oss-20b"
 
-    live_key = os.getenv("GROQ_API_KEY", "").strip()
+    live_key = (os.getenv("GROQ_API_KEY") or Settings().GROQ_API_KEY).strip()
     if live_key:
         live_provider = GroqLLMProvider(api_key=live_key)
         reply = live_provider.generate_text(
             "Chỉ trả lời đúng một từ: OK",
             tier="fast",
             temperature=0.0,
-            max_tokens=16,
+            max_tokens=128,
         )
         assert len(reply) > 0

@@ -1,7 +1,8 @@
 import asyncio
+import re
 import sqlite3
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -240,6 +241,57 @@ class WorkspaceAgentRunner:
         config = {"configurable": {"thread_id": session_id}}
         self.graph.invoke(Command(resume=decision), config=config)
         return self._format_graph_result(session_id, config)
+
+    @staticmethod
+    def _chunk_answer_for_stream(text: str, target_chars: int = 32) -> List[str]:
+        if not text:
+            return []
+        chunks: List[str] = []
+        buf = ""
+        for piece in re.findall(r"\S+\s*", text):
+            if buf and len(buf) + len(piece) > target_chars:
+                chunks.append(buf)
+                buf = piece
+            else:
+                buf += piece
+        if buf:
+            chunks.append(buf)
+        return chunks
+
+    def stream_turn_events(
+        self, session_id: str, user_query: str
+    ) -> Iterator[Dict[str, Any]]:
+        """Stream node progress steps, answer tokens, and terminal completion/interrupt payloads."""
+        config = {"configurable": {"thread_id": session_id}}
+        for update in self.graph.stream(
+            {
+                "messages": [HumanMessage(content=user_query)],
+                "user_query": user_query,
+            },
+            config=config,
+            stream_mode="updates",
+        ):
+            if not isinstance(update, dict):
+                continue
+            for node_name, node_payload in update.items():
+                if node_name == "__interrupt__":
+                    continue
+                if isinstance(node_payload, dict):
+                    steps = node_payload.get("agent_steps")
+                    if isinstance(steps, list) and steps:
+                        yield {
+                            "event": "step",
+                            "data": {"node": node_name, "step": str(steps[-1])},
+                        }
+
+        final_payload = self._format_graph_result(session_id, config)
+        if final_payload.get("status") == "interrupted":
+            yield {"event": "interrupted", "data": final_payload}
+            return
+
+        for delta in self._chunk_answer_for_stream(final_payload.get("answer", "")):
+            yield {"event": "token", "data": {"delta": delta}}
+        yield {"event": "complete", "data": final_payload}
 
     async def ainvoke_turn(self, session_id: str, user_query: str) -> Dict[str, Any]:
         """Async wrapper around invoke_turn for FastAPI endpoints."""

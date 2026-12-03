@@ -447,7 +447,7 @@ def test_hitl_interrupt_resume_and_docx_export(
 
 
 def test_optional_live_groq_structured_smoke() -> None:
-    live_key = os.getenv("GROQ_API_KEY", "").strip()
+    live_key = (os.getenv("GROQ_API_KEY") or Settings().GROQ_API_KEY).strip()
     if not live_key:
         pytest.skip("GROQ_API_KEY not set; skipping live Groq structured smoke test.")
     provider = GroqLLMProvider(api_key=live_key)

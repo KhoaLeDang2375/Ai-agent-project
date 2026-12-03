@@ -1,40 +1,42 @@
-# Graph Report - backend  (2026-12-02)
+# Graph Report - backend  (2026-12-03)
 
 ## Corpus Check
-- Corpus is ~9,300 words - fits in a single context window. You may not need a graph.
+- Corpus is ~12,033 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 416 nodes · 780 edges · 18 communities (9 shown, 9 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 91 edges (avg confidence: 0.94)
+- 559 nodes · 1147 edges · 20 communities (13 shown, 7 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 164 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- LangGraph Nodes & Schemas
-- Core Module Dependencies
+- FastAPI Routes & App
 - Vector Retrieval & Toolset
-- SQLite Metadata & Models
-- Document Parsing & Chunking
-- Whisper Speech-to-Text
-- Agent Runner & Web Search
-- Groq LLM Provider
-- Domain Exception Hierarchy
-- Ingestion Service & EasyOCR
+- LangGraph Nodes & Schemas
+- Workspace Async Service
 - StateGraph Routing & Compilation
+- LangGraph Nodes & Schemas
+- FastAPI DI & Exceptions
+- FastAPI Routes & App
+- Agent Runner & Web Search
+- Whisper Speech-to-Text
+- FastAPI Pydantic Schemas
+- FastAPI DI & Exceptions
+- FastAPI Routes & App
+- FastAPI Routes & App
 - Workspace Settings & Config
-- DOCX & Markdown Exporter
-- E5 Embedding Provider
+- FastAPI Routes & App
 
 ## God Nodes (most connected - your core abstractions)
-1. `WorkspaceAgentNodes` - 30 edges
-2. `SQLiteMetadataRepository` - 27 edges
-3. `WorkspaceAgentRunner` - 24 edges
-4. `IngestionService` - 24 edges
-5. `WorkspaceToolset` - 21 edges
-6. `ChromaVectorRepository` - 21 edges
-7. `WorkspaceAgentState` - 20 edges
-8. `Settings` - 19 edges
-9. `GroqLLMProvider` - 14 edges
-10. `SourceDocument` - 13 edges
+1. `SQLiteMetadataRepository` - 32 edges
+2. `IngestionService` - 31 edges
+3. `WorkspaceService` - 31 edges
+4. `WorkspaceAgentRunner` - 30 edges
+5. `WorkspaceAgentNodes` - 30 edges
+6. `WorkspaceContainer` - 25 edges
+7. `ChromaVectorRepository` - 25 edges
+8. `Settings` - 24 edges
+9. `WorkspaceToolset` - 21 edges
+10. `register_exception_handlers()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `WorkspaceAgentRunner` --uses--> `Settings`  [INFERRED]
@@ -51,61 +53,77 @@
 ## Import Cycles
 - None detected.
 
-## Communities (18 total, 9 thin omitted)
+## Communities (20 total, 7 thin omitted)
 
-### Community 0 - "LangGraph Nodes & Schemas"
+### Community 0 - "FastAPI Routes & App"
+Cohesion: 0.05
+Nodes (12): transcribe_audio(), delete_source(), upload_source(), PageOrSegment, SourceStatus, SourceType, utc_now_iso(), HybridDocumentParser (+4 more)
+
+### Community 1 - "Vector Retrieval & Toolset"
+Cohesion: 0.05
+Nodes (8): WorkspaceToolset, ChildChunkRecord, format_mm_ss(), RetrievedContext, WebSearchProvider, ChromaVectorRepository, EmbeddingProvider, CrossEncoderRerankerProvider
+
+### Community 2 - "LangGraph Nodes & Schemas"
 Cohesion: 0.06
 Nodes (11): WorkspaceAgentNodes, FlashcardArtifact, FlashcardItem, GeneratedReportContent, IntentDecision, OutlineSectionPlan, QuizArtifact, QuizQuestion (+3 more)
 
-### Community 2 - "Vector Retrieval & Toolset"
+### Community 3 - "Workspace Async Service"
 Cohesion: 0.07
-Nodes (6): WorkspaceToolset, RetrievedContext, WebSearchProvider, ChromaVectorRepository, EmbeddingProvider, CrossEncoderRerankerProvider
+Nodes (7): ChatMessage, ChatSession, SourceDocument, SQLiteMetadataRepository, WorkspaceService, _prepare_user(), _prepare_user()
 
-### Community 3 - "SQLite Metadata & Models"
-Cohesion: 0.09
-Nodes (8): ChatMessage, ChatSession, format_mm_ss(), SourceDocument, SourceStatus, SourceType, utc_now_iso(), SQLiteMetadataRepository
-
-### Community 4 - "Document Parsing & Chunking"
+### Community 4 - "StateGraph Routing & Compilation"
 Cohesion: 0.08
-Nodes (6): ChildChunkRecord, PageOrSegment, HybridDocumentParser, ParsedDocumentResult, OCREngine, HierarchicalChunker
+Nodes (5): build_workspace_graph(), _route_after_artifact_retrieve(), _route_after_grade(), _route_after_human_review(), _route_after_router()
 
-### Community 5 - "Whisper Speech-to-Text"
-Cohesion: 0.13
-Nodes (5): DualModeWhisperTranscriber, merge_utterances_into_segments(), RawTranscriptUtterance, SpeechToTextProvider, TranscriptResult
+### Community 5 - "LangGraph Nodes & Schemas"
+Cohesion: 0.08
+Nodes (5): AgentLLMBackend, GroqLLMProvider, ExportedReport, ReportExporter, ReportSection
 
-### Community 6 - "Agent Runner & Web Search"
+### Community 6 - "FastAPI DI & Exceptions"
+Cohesion: 0.09
+Nodes (20): _error_response(), register_exception_handlers(), handle_config_error(), handle_embedding_error(), handle_llm_error(), handle_not_found(), handle_parsing_error(), handle_storage_error() (+12 more)
+
+### Community 8 - "FastAPI Routes & App"
+Cohesion: 0.10
+Nodes (9): get_app_settings(), get_container(), get_ingestion_service(), get_workspace_service(), WorkspaceContainer, get_settings(), Settings, create_app() (+1 more)
+
+### Community 9 - "Agent Runner & Web Search"
 Cohesion: 0.10
 Nodes (3): WorkspaceAgentRunner, DuckDuckGoSearchProvider, WebSearchResult
 
-### Community 8 - "Domain Exception Hierarchy"
+### Community 10 - "Whisper Speech-to-Text"
 Cohesion: 0.13
-Nodes (9): ConfigurationError, DocumentNotFoundError, DocumentParsingError, EmbeddingProviderError, LLMProviderError, StorageError, TranscriptionError, UnsupportedMediaTypeError (+1 more)
+Nodes (5): DualModeWhisperTranscriber, merge_utterances_into_segments(), RawTranscriptUtterance, SpeechToTextProvider, TranscriptResult
 
-### Community 10 - "StateGraph Routing & Compilation"
+### Community 11 - "FastAPI Pydantic Schemas"
 Cohesion: 0.14
-Nodes (5): build_workspace_graph(), _route_after_artifact_retrieve(), _route_after_grade(), _route_after_human_review(), _route_after_router()
+Nodes (9): AudioTranscribeResponse, ChatTurnRequest, CreateSessionRequest, DeleteResponse, ErrorResponse, HealthResponse, ResumeTurnRequest, SessionMessagesResponse (+1 more)
 
-### Community 12 - "DOCX & Markdown Exporter"
+### Community 13 - "FastAPI Routes & App"
+Cohesion: 0.17
+Nodes (3): get_health(), get_source(), list_sources()
+
+### Community 14 - "FastAPI Routes & App"
 Cohesion: 0.22
-Nodes (3): ExportedReport, ReportExporter, ReportSection
+Nodes (8): chat_stream(), chat_turn(), create_session(), delete_session(), get_session_messages(), list_sessions(), resume_turn(), ChatTurnResponse
 
 ## Knowledge Gaps
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `WorkspaceAgentRunner` connect `Agent Runner & Web Search` to `LangGraph Nodes & Schemas`, `Vector Retrieval & Toolset`, `SQLite Metadata & Models`, `Groq LLM Provider`, `StateGraph Routing & Compilation`, `Workspace Settings & Config`, `DOCX & Markdown Exporter`, `E5 Embedding Provider`?**
-  _High betweenness centrality (0.237) - this node is a cross-community bridge._
-- **Are the 13 inferred relationships involving `WorkspaceAgentNodes` (e.g. with `build_workspace_graph()` and `WorkspaceAgentRunner`) actually correct?**
-  _`WorkspaceAgentNodes` has 13 INFERRED edges - model-reasoned connections that need verification._
-- **Should `LangGraph Nodes & Schemas` be split into smaller, more focused modules?**
-  _Cohesion score 0.06328320802005012 - nodes in this community are weakly interconnected._
-- **Why does `IngestionService` connect `Ingestion Service & EasyOCR` to `Core Module Dependencies`, `Vector Retrieval & Toolset`, `SQLite Metadata & Models`, `Document Parsing & Chunking`, `Whisper Speech-to-Text`, `Domain Exception Hierarchy`, `Workspace Settings & Config`, `E5 Embedding Provider`?**
-  _High betweenness centrality (0.199) - this node is a cross-community bridge._
-- **Are the 9 inferred relationships involving `SQLiteMetadataRepository` (e.g. with `WorkspaceAgentRunner` and `WorkspaceToolset`) actually correct?**
-  _`SQLiteMetadataRepository` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **Should `Core Module Dependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.06980392156862746 - nodes in this community are weakly interconnected._
-- **Why does `WorkspaceAgentNodes` connect `LangGraph Nodes & Schemas` to `Vector Retrieval & Toolset`, `Agent Runner & Web Search`, `Groq LLM Provider`, `StateGraph Routing & Compilation`, `DOCX & Markdown Exporter`?**
-  _High betweenness centrality (0.168) - this node is a cross-community bridge._
+- **Why does `WorkspaceAgentRunner` connect `Agent Runner & Web Search` to `Vector Retrieval & Toolset`, `LangGraph Nodes & Schemas`, `Workspace Async Service`, `StateGraph Routing & Compilation`, `LangGraph Nodes & Schemas`, `FastAPI Routes & App`, `FastAPI DI & Exceptions`?**
+  _High betweenness centrality (0.187) - this node is a cross-community bridge._
+- **Are the 11 inferred relationships involving `SQLiteMetadataRepository` (e.g. with `WorkspaceAgentRunner` and `WorkspaceToolset`) actually correct?**
+  _`SQLiteMetadataRepository` has 11 INFERRED edges - model-reasoned connections that need verification._
+- **Should `FastAPI Routes & App` be split into smaller, more focused modules?**
+  _Cohesion score 0.05084745762711865 - nodes in this community are weakly interconnected._
+- **Why does `WorkspaceAgentNodes` connect `LangGraph Nodes & Schemas` to `Agent Runner & Web Search`, `StateGraph Routing & Compilation`, `LangGraph Nodes & Schemas`, `Vector Retrieval & Toolset`?**
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+- **Are the 20 inferred relationships involving `IngestionService` (e.g. with `get_ingestion_service()` and `WorkspaceContainer`) actually correct?**
+  _`IngestionService` has 20 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Vector Retrieval & Toolset` be split into smaller, more focused modules?**
+  _Cohesion score 0.05200501253132832 - nodes in this community are weakly interconnected._
+- **Why does `WorkspaceContainer` connect `FastAPI Routes & App` to `FastAPI Routes & App`, `Vector Retrieval & Toolset`, `Workspace Async Service`, `StateGraph Routing & Compilation`, `LangGraph Nodes & Schemas`, `Agent Runner & Web Search`, `Whisper Speech-to-Text`, `FastAPI DI & Exceptions`?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
