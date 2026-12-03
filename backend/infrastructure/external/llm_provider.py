@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from typing import Iterator, List, Literal, Optional, Protocol, Type, TypeVar, runtime_checkable
 
@@ -9,7 +10,10 @@ from pydantic import BaseModel
 from backend.core.config import Settings, get_settings
 from backend.core.exceptions import ConfigurationError, LLMProviderError
 
+logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
+STRUCTURED_MIN_TOKENS_PRIMARY = 6144
+STRUCTURED_MIN_TOKENS_FAST = 2048
 
 
 @runtime_checkable
@@ -22,6 +26,7 @@ class AgentLLMBackend(Protocol):
         system_prompt: str,
         user_prompt: str,
         tier: Literal["primary", "fast"] = "primary",
+        max_tokens: Optional[int] = None,
     ) -> T: ...
 
     def generate_chat(
@@ -166,15 +171,32 @@ class GroqLLMProvider:
             return cleaned[start : end + 1]
         return cleaned
 
+    def _structured_max_tokens(
+        self,
+        tier: Literal["primary", "fast"],
+        requested: Optional[int] = None,
+    ) -> int:
+        floor = (
+            STRUCTURED_MIN_TOKENS_PRIMARY
+            if tier == "primary"
+            else STRUCTURED_MIN_TOKENS_FAST
+        )
+        base = self.default_max_tokens if requested is None else requested
+        return max(base, floor)
+
     def generate_structured(
         self,
         schema: Type[T],
         system_prompt: str,
         user_prompt: str,
         tier: Literal["primary", "fast"] = "primary",
+        max_tokens: Optional[int] = None,
     ) -> T:
         """Return a validated Pydantic model instance via tool-calling or JSON fallback."""
-        model = self.get_chat_model(tier=tier, temperature=0.1)
+        effective_max_tokens = self._structured_max_tokens(tier, max_tokens)
+        model = self.get_chat_model(
+            tier=tier, temperature=0.1, max_tokens=effective_max_tokens
+        )
         messages = [
             SystemMessage(content=system_prompt),
             HumanMessage(content=user_prompt),
@@ -186,8 +208,12 @@ class GroqLLMProvider:
                 return result
             if isinstance(result, dict):
                 return schema.model_validate(result)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning(
+                "Primary with_structured_output failed for %s (%s); falling back to JSON mode.",
+                schema.__name__,
+                exc,
+            )
 
         schema_json = json.dumps(schema.model_json_schema(), ensure_ascii=False)
         fallback_messages = [
@@ -201,7 +227,12 @@ class GroqLLMProvider:
             HumanMessage(content=user_prompt),
         ]
         try:
-            raw = self.generate_chat(fallback_messages, tier=tier, temperature=0.1)
+            raw = self.generate_chat(
+                fallback_messages,
+                tier=tier,
+                temperature=0.1,
+                max_tokens=effective_max_tokens,
+            )
             payload = self._extract_json_payload(raw)
             return schema.model_validate_json(payload)
         except Exception as exc:

@@ -271,3 +271,34 @@ def test_groq_llm_provider_config_and_smoke() -> None:
             max_tokens=128,
         )
         assert len(reply) > 0
+
+
+def test_groq_structured_enforces_token_floor_and_live_quiz() -> None:
+    from backend.agent.state import QuizArtifact
+
+    dummy_provider = GroqLLMProvider(
+        api_key="gsk_dummy_key_for_unit_test",
+        max_tokens=512,
+    )
+    assert dummy_provider._structured_max_tokens("primary") >= 4096
+    assert dummy_provider._structured_max_tokens("fast") >= 2048
+
+    live_key = (os.getenv("GROQ_API_KEY") or Settings().GROQ_API_KEY).strip()
+    if live_key:
+        live_provider = GroqLLMProvider(api_key=live_key, max_tokens=1024)
+        quiz = live_provider.generate_structured(
+            QuizArtifact,
+            system_prompt=(
+                "Tạo đúng 5 câu hỏi trắc nghiệm 4 lựa chọn (options gồm 4 đáp án, correct_index từ 0 đến 3) "
+                "bằng tiếng Việt kèm giải thích chi tiết và source_citation."
+            ),
+            user_prompt=(
+                "Yêu cầu: Tạo 5 câu trắc nghiệm ôn tập\n\n"
+                "Ngữ liệu:\n[1] [slide_rag.pdf - Trang 1]\n"
+                "Kiến trúc Parent-Child trong RAG chia văn bản thành Parent chunk 1500 ký tự "
+                "và Child chunk 350 ký tự dùng multilingual-e5-small + CrossEncoder reranker."
+            ),
+            tier="primary",
+        )
+        assert len(quiz.questions) == 5
+        assert all(len(q.options) == 4 for q in quiz.questions)

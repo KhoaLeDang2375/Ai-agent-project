@@ -76,6 +76,7 @@ class _ScriptedAgentLLM:
         system_prompt: str,
         user_prompt: str,
         tier: Literal["primary", "fast"] = "primary",
+        max_tokens: Optional[int] = None,
     ) -> T:
         if schema is IntentDecision:
             q_line = user_prompt.split("Câu hỏi hiện tại:")[-1].strip()

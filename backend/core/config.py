@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     LLM_PRIMARY_MODEL: str = "openai/gpt-oss-120b"
     LLM_FAST_MODEL: str = "openai/gpt-oss-20b"
     LLM_TEMPERATURE: float = 0.2
-    LLM_MAX_TOKENS: int = 1024
+    LLM_MAX_TOKENS: int = 4096
 
     # Embedding & Reranking
     EMBEDDING_MODEL: str = "intfloat/multilingual-e5-small"
