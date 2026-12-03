@@ -1,0 +1,59 @@
+:root {
+  /* Archival Paper & Forest Charcoal Surfaces */
+  --bg-canvas: #f5f1e8;
+  --bg-surface: #fcf9f2;
+  --bg-elevated: #ede7da;
+  --bg-rail: #161816;
+  --bg-rail-hover: #212521;
+  --bg-rail-card: #1d201d;
+
+  /* Ink & Typography Colors */
+  --ink-primary: #1a1b19;
+  --ink-secondary: #53524d;
+  --ink-muted: #78756d;
+  --ink-rail: #f2ede2;
+  --ink-rail-muted: #9da299;
+
+  /* Borders */
+  --border-hairline: #ddd5c5;
+  --border-strong: #bdb3a0;
+  --border-rail: #2d322d;
+
+  /* Dominant Accent & Scholarly Signals */
+  --accent: #c84b31;
+  --accent-hover: #ad3c24;
+  --accent-soft: rgba(200, 75, 49, 0.11);
+  --signal-ok: #2a6f4e;
+  --signal-ok-soft: rgba(42, 111, 78, 0.12);
+  --signal-warn: #b4690e;
+  --signal-warn-soft: rgba(180, 105, 14, 0.12);
+  --signal-err: #b83227;
+  --signal-err-soft: rgba(184, 50, 39, 0.11);
+
+  /* Typography */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Geometry & Tactile Depth */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 2px 6px rgba(26, 27, 25, 0.05), 0 1px 2px rgba(26, 27, 25, 0.06);
+  --shadow-float: 0 12px 32px rgba(26, 27, 25, 0.12), 0 2px 8px rgba(26, 27, 25, 0.06);
+
+  /* Layout Rhythm */
+  --rail-width: 300px;
+  --inspector-width: 360px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
